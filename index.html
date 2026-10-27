@@ -8,14 +8,10 @@
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-K7779PR8');</script>
   <!-- End Google Tag Manager -->
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EPEVJX5ST4"></script>
+  <!-- GTM owns GA4 configuration and event delivery (G-Y0PVXQ3Q3H). -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-EPEVJX5ST4');
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -318,7 +314,10 @@
     const appScript = document.createElement('script');
     appScript.src = location.protocol === 'file:' ? './public/main.js' : '/main.js';
     appScript.defer = true;
-    document.body.appendChild(appScript);
+    const attributionScript = document.createElement('script');
+    attributionScript.src = location.protocol === 'file:' ? './public/attribution.js' : '/attribution.js';
+    attributionScript.onload = () => document.body.appendChild(appScript);
+    document.body.appendChild(attributionScript);
   </script>
 </body>
 </html>

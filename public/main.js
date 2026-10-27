@@ -1,5 +1,6 @@
-const params = new URLSearchParams(location.search);
-const trackingFields = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid','ttclid'];
+let attributionStorage;
+try { attributionStorage = window.localStorage; } catch (_) { attributionStorage = { getItem: () => null, setItem: () => {} }; }
+const attribution = window.KSAttribution.capture(location.href, document.referrer, attributionStorage);
 const whatsappNumber = '5547992877202';
 
 const track = (event, detail = {}) => {
@@ -58,14 +59,22 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
     track('form_submit_attempt');
 
     const payload = Object.fromEntries(new FormData(form));
-    trackingFields.forEach((field) => payload[field] = params.get(field) || '');
+    Object.assign(payload, attribution);
+    const leadId = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     Object.assign(payload, {
       page_url: location.href,
       page_title: document.title,
       referrer: document.referrer,
       submitted_at: new Date().toISOString(),
       landing_name: 'ks_imoveis_bombinhas_captura',
-      lead_source: 'landing_page_imobiliaria_ks'
+      lead_source: 'landing_page_imobiliaria_ks',
+      lead_id: leadId,
+      origem: [attribution.utm_source, attribution.utm_medium].filter(Boolean).join(' / ') || 'Site KS',
+      campanha: attribution.utm_campaign || attribution.utm_id || attribution.campaign_id || '',
+      mensagem: [payload.interesse_especifico, payload.finalidade, payload.momento, payload.regiao,
+        `Origem: ${attribution.utm_source || 'não informada'} / ${attribution.utm_medium || 'não informada'}`,
+        `Campanha: ${attribution.utm_campaign || attribution.utm_id || attribution.campaign_id || 'não informada'}`,
+        attribution.gclid ? `GCLID: ${attribution.gclid}` : '', `Lead: ${leadId}`].filter(Boolean).join(' | ')
     });
 
     try {
@@ -81,7 +90,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
       status.textContent = 'Recebemos seu interesse. Um especialista da KS vai retornar com opções alinhadas ao seu perfil.';
       form.reset();
       track('form_submit_success');
-      track('generate_lead', { finalidade: payload.finalidade });
+      track('generate_lead', { finalidade: payload.finalidade, lead_id: leadId });
     } catch (error) {
       console.warn('Lead delivery:', error.message);
       status.className = 'form-status error';
