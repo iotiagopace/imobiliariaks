@@ -41,6 +41,17 @@ document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
 document.querySelectorAll('[data-lead-form]').forEach((form) => {
   let started = false;
+  const dealType = form.querySelector('[name="tipo_negocio"]');
+  // Perguntas de compra saem do formulário (e do envio) quando a pessoa quer alugar.
+  const syncDealType = () => {
+    const renting = dealType.value === 'Alugar para temporada';
+    form.querySelectorAll('[data-buy-only]').forEach((block) => {
+      block.hidden = renting;
+      block.querySelectorAll('select').forEach((select) => { select.disabled = renting; });
+    });
+  };
+  dealType.addEventListener('change', syncDealType);
+  form.addEventListener('reset', () => setTimeout(syncDealType));
   form.addEventListener('focusin', () => {
     if (!started) {
       started = true;
@@ -59,6 +70,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
     track('form_submit_attempt');
 
     const payload = Object.fromEntries(new FormData(form));
+    if (payload.tipo_negocio === 'Alugar para temporada') payload.finalidade = 'Quero para temporada';
     Object.assign(payload, attribution);
     const leadId = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     Object.assign(payload, {
@@ -71,7 +83,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
       lead_id: leadId,
       origem: [attribution.utm_source, attribution.utm_medium].filter(Boolean).join(' / ') || 'Site KS',
       campanha: attribution.utm_campaign || attribution.utm_id || attribution.campaign_id || '',
-      mensagem: [payload.interesse_especifico, payload.finalidade, payload.momento, payload.regiao,
+      mensagem: [payload.interesse_especifico, payload.tipo_negocio, payload.finalidade, payload.momento, payload.regiao,
         `Origem: ${attribution.utm_source || 'não informada'} / ${attribution.utm_medium || 'não informada'}`,
         `Campanha: ${attribution.utm_campaign || attribution.utm_id || attribution.campaign_id || 'não informada'}`,
         attribution.gclid ? `GCLID: ${attribution.gclid}` : '', `Lead: ${leadId}`].filter(Boolean).join(' | ')
@@ -94,7 +106,7 @@ document.querySelectorAll('[data-lead-form]').forEach((form) => {
     } catch (error) {
       console.warn('Lead delivery:', error.message);
       status.className = 'form-status error';
-      const message = `Olá, vim pela página de imóveis em Bombinhas. Meu nome é ${payload.nome}. Busco: ${payload.finalidade || 'quero orientação'}; ${payload.momento || 'pronto ou lançamento'}; região: ${payload.regiao || 'quero indicação'}; faixa: ${payload.faixa_investimento || 'a definir'}.`;
+      const message = `Olá, vim pela página de imóveis em Bombinhas. Meu nome é ${payload.nome}. Busco: ${payload.finalidade || 'quero orientação'}; ${payload.tipo_negocio === 'Alugar para temporada' ? 'aluguel' : payload.momento || 'pronto ou lançamento'}; região: ${payload.regiao || 'quero indicação'}${payload.tipo_negocio === 'Alugar para temporada' ? '' : `; faixa: ${payload.faixa_investimento || 'a definir'}`}.`;
       status.innerHTML = `Não foi possível enviar agora. <a href="https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener"><u>Fale diretamente pelo WhatsApp.</u></a>`;
       track('form_submit_error');
     } finally {
