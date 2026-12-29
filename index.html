@@ -139,12 +139,18 @@
           <label>Nome<input name="nome" type="text" autocomplete="name" required></label>
           <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required></label>
         </div>
-        <div class="form-row">
+        <label>Você quer comprar ou alugar?
+          <select name="tipo_negocio" required>
+            <option value="">Selecione</option>
+            <option>Comprar</option><option>Alugar para temporada</option>
+          </select>
+        </label>
+        <div class="form-row" data-buy-only>
           <label>Objetivo
             <select name="finalidade" required>
               <option value="">Selecione</option>
               <option>Quero morar</option><option>Quero investir</option>
-              <option>Quero para temporada</option><option>Ainda estou avaliando</option>
+              <option>Quero para férias e temporada</option><option>Ainda estou avaliando</option>
             </select>
           </label>
           <label>Momento do imóvel
@@ -162,7 +168,7 @@
               <option>Canto Grande</option><option>Quatro Ilhas</option><option>Morrinhos</option>
             </select>
           </label>
-          <label>Faixa de investimento
+          <label data-buy-only>Faixa de investimento
             <select name="faixa_investimento">
               <option value="">Prefiro informar depois</option>
               <option>Até R$ 800 mil</option><option>R$ 800 mil a R$ 1,5 milhão</option>
@@ -286,13 +292,14 @@
           <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required></label>
         </div>
         <label>E-mail<input name="email" type="email" autocomplete="email"></label>
-        <div class="form-row">
-          <label>Objetivo<select name="finalidade" required><option value="">Selecione</option><option>Quero morar</option><option>Quero investir</option><option>Quero para temporada</option><option>Ainda estou avaliando</option></select></label>
+        <label>Você quer comprar ou alugar?<select name="tipo_negocio" required><option value="">Selecione</option><option>Comprar</option><option>Alugar para temporada</option></select></label>
+        <div class="form-row" data-buy-only>
+          <label>Objetivo<select name="finalidade" required><option value="">Selecione</option><option>Quero morar</option><option>Quero investir</option><option>Quero para férias e temporada</option><option>Ainda estou avaliando</option></select></label>
           <label>Momento<select name="momento" required><option value="">Selecione</option><option>Pronto</option><option>Lançamento</option><option>Quero ver os dois</option></select></label>
         </div>
         <div class="form-row">
           <label>Região<select name="regiao"><option value="">Quero uma indicação</option><option>Bombas</option><option>Bombinhas</option><option>Mariscal</option><option>Canto Grande</option><option>Quatro Ilhas</option><option>Morrinhos</option></select></label>
-          <label>Faixa de investimento<select name="faixa_investimento"><option value="">Prefiro informar depois</option><option>Até R$ 800 mil</option><option>R$ 800 mil a R$ 1,5 milhão</option><option>R$ 1,5 milhão a R$ 3 milhões</option><option>Acima de R$ 3 milhões</option></select></label>
+          <label data-buy-only>Faixa de investimento<select name="faixa_investimento"><option value="">Prefiro informar depois</option><option>Até R$ 800 mil</option><option>R$ 800 mil a R$ 1,5 milhão</option><option>R$ 1,5 milhão a R$ 3 milhões</option><option>Acima de R$ 3 milhões</option></select></label>
         </div>
         <label class="consent"><input name="consentimento_lgpd" type="checkbox" required> <span>Concordo em receber o contato da equipe KS.</span></label>
         <button type="submit">Encontrar meu imóvel <span>↗</span></button>
